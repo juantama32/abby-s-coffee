@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-forest: #12241a;
+  --color-forest-2: #1b3325;
+  --color-moss: #2f5d3c;
+  --color-leaf: #6fb37a;
+  --color-leaf-d: #3f8a52;
+  --color-cream: #f4eee1;
+  --color-paper: #fbf8f1;
+  --color-sand: #ece3d0;
+  --color-ink: #1c2a21;
+  --color-muted: #636d5f;
+  --color-copper: #b9793b;
+  --color-wa: #25d366;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --radius-xl: 16px;
+  --container-wrap: 1120px;
+}
+
+/* Satu sumber offset anchor: tinggi navbar + chip kategori */
+:root {
+  --nav-h: 64px;
+  --catnav-h: 70px;
+  --anchor-offset: calc(var(--nav-h) + var(--catnav-h) + 8px);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--anchor-offset) + env(safe-area-inset-top, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* Christmas lights */
+.lights {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  z-index: 2;
+  pointer-events: none;
+}
+.lights i {
+  --c: #f5c86a;
+  --d: 0s;
+  flex: 1;
+  height: 18px;
+  position: relative;
+  border-bottom: 2px solid rgb(244 238 225 / 0.3);
+  border-radius: 0 0 50% 50%;
+}
+.lights i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 8px;
+  height: 12px;
+  margin-left: -4px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--c);
+  box-shadow: 0 0 10px 2px var(--c);
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+.lights i:nth-child(4n + 1) { --c: #e0574c; }
+.lights i:nth-child(4n + 2) { --c: #f5c86a; }
+.lights i:nth-child(4n + 3) { --c: #7fd18b; }
+.lights i:nth-child(4n) { --c: #fff1cf; }
+.lights i:nth-child(odd) { --d: 0.7s; }
+.lights i:nth-child(3n) { --d: 1.3s; }
+
+@keyframes twinkle {
+  from { opacity: 0.5; filter: brightness(0.8); }
+  to { opacity: 1; filter: brightness(1.25); }
+}
+
+/* Fokus keyboard yang jelas (WCAG 2.4.7) */
+:focus-visible {
+  outline: 2px solid var(--color-leaf-d);
+  outline-offset: 2px;
+}
+.bg-forest :focus-visible,
+.bg-forest-2 :focus-visible {
+  outline-color: var(--color-leaf);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lights i::after { animation: none; }
+}
+
+/* Progres highlight testimoni (juga berfungsi sebagai timer) */
+@keyframes spot-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.spot-progress {
+  transform-origin: left;
+  animation-name: spot-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Lembar Edit naik dari bawah */
+@keyframes sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.sheet-in { animation: sheet-in 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in { animation: none; }
+}
