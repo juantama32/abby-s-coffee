@@ -16,7 +16,7 @@ function jakartaYmd(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(d).replaceAll("-", "");
 }
 
-export async function createOrder(input: unknown): Promise<CreateOrderResult> {
+async function createOrderImpl(input: unknown): Promise<CreateOrderResult> {
   // 1. Rate limit per IP
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
@@ -132,4 +132,13 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
     waLink: waLink(message),
     sellerPhoneDisplay: getSellerPhoneDisplay(),
   };
+}
+
+export async function createOrder(input: unknown): Promise<CreateOrderResult> {
+  try {
+    return await createOrderImpl(input);
+  } catch (err) {
+    console.error("[order] error tak terduga:", err);
+    return { success: false, error: "Terjadi kendala di server. Coba lagi sebentar, atau pesan lewat WhatsApp." };
+  }
 }

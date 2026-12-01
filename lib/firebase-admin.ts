@@ -38,9 +38,14 @@ function getAdminApp(): App {
 let db: Firestore | undefined;
 export function getAdminDb(): Firestore {
   if (!db) {
-    db = getFirestore(getAdminApp());
-    // Cegah error "Cannot use undefined as a Firestore value" saat menyimpan dokumen.
-    db.settings({ ignoreUndefinedProperties: true });
+    const instance = getFirestore(getAdminApp());
+    try {
+      // Cegah error "Cannot use undefined as a Firestore value". Hanya boleh dipanggil sekali per instance.
+      instance.settings({ ignoreUndefinedProperties: true });
+    } catch {
+      /* sudah diinisialisasi oleh modul lain, aman diabaikan */
+    }
+    db = instance;
   }
   return db;
 }
