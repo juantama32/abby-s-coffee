@@ -62,42 +62,47 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
   let orderId: string;
 
   if (isFirebaseConfigured()) {
-    const db = getAdminDb();
-    const counterRef = db.collection("counters").doc(`orderId-${ymd}`);
-    orderId = await db.runTransaction(async (tx: Transaction) => {
-      const snap = await tx.get(counterRef);
-      const prev = snap.exists ? Number(snap.data()?.count ?? 0) : 0;
-      const next = prev + 1;
-      tx.set(counterRef, { date: ymd, count: next });
-      return `AB-${ymd}-${String(next).padStart(4, "0")}`;
-    });
+    try {
+      const db = getAdminDb();
+      const counterRef = db.collection("counters").doc(`orderId-${ymd}`);
+      orderId = await db.runTransaction(async (tx: Transaction) => {
+        const snap = await tx.get(counterRef);
+        const prev = snap.exists ? Number(snap.data()?.count ?? 0) : 0;
+        const next = prev + 1;
+        tx.set(counterRef, { date: ymd, count: next });
+        return `AB-${ymd}-${String(next).padStart(4, "0")}`;
+      });
 
-    await db.collection("orders").doc(orderId).set({
-      orderId,
-      items: lines.map((l) => ({
-        productId: l.productId,
-        name: l.name,
-        qty: l.qty,
-        unit: l.unit,
-        total: l.total,
-        note: l.note,
-        ...l.options,
-      })),
-      subtotal: summary.subtotal,
-      discountPct: summary.discountPct,
-      discount: summary.discount,
-      total: summary.total,
-      payment: d.payment,
-      amountDue: due,
-      courier,
-      needsChat,
-      customerName: d.customerName,
-      address: d.address,
-      notes: d.notes,
-      status: "PENDING",
-      source: "web",
-      createdAt: new Date(),
-    });
+      await db.collection("orders").doc(orderId).set({
+        orderId,
+        items: lines.map((l) => ({
+          productId: l.productId,
+          name: l.name,
+          qty: l.qty,
+          unit: l.unit,
+          total: l.total,
+          note: l.note,
+          ...l.options,
+        })),
+        subtotal: summary.subtotal,
+        discountPct: summary.discountPct,
+        discount: summary.discount,
+        total: summary.total,
+        payment: d.payment,
+        amountDue: due,
+        courier,
+        needsChat,
+        customerName: d.customerName,
+        address: d.address,
+        notes: d.notes,
+        status: "PENDING",
+        source: "web",
+        createdAt: new Date(),
+      });
+    } catch (err) {
+      console.error("[order] gagal menyimpan pesanan:", err);
+      return { success: false, error: "Pesanan belum bisa disimpan. Coba lagi sebentar, atau pesan lewat WhatsApp." };
+    }
   } else {
     orderId = `AB-${ymd}-${String(Math.floor(Math.random() * 9999)).padStart(4, "0")}`;
     console.info("[DEV] Order (tanpa Firestore):", { orderId, total: summary.total, items: lines.length });

@@ -1,8 +1,13 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getAdminAuth, getAdminDb, isFirebaseConfigured } from "@/lib/firebase-admin";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Diagnosa koneksi Firebase di Vercel.
+ * Buka: /api/health?token=<salah satu ADMIN_UIDS>
+ * HAPUS file ini setelah masalah selesai.
+ */
 export async function GET(req: Request) {
   const token = new URL(req.url).searchParams.get("token") ?? "";
   const allowed = (process.env.ADMIN_UIDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
